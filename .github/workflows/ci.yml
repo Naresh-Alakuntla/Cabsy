@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4-alpine
+        env:
+          POSTGRES_USER: cabsy
+          POSTGRES_PASSWORD: cabsy
+          POSTGRES_DB: cabsy
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U cabsy -d cabsy"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+      - name: Install
+        working-directory: backend
+        run: npm ci
+      - name: Typecheck
+        working-directory: backend
+        run: npm run typecheck
+      - name: Build
+        working-directory: backend
+        run: npm run build
+      # TODO: db:migrate + integration smoke tests once tests exist
+
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - name: Install
+        run: npm ci --legacy-peer-deps
+      # Root `typecheck` script forwards to all three workspaces:
+      # @cabsy/shared, @cabsy/rider, @cabsy/driver.
+      - name: Typecheck workspaces
+        run: npm run typecheck

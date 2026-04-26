@@ -1,0 +1,18 @@
+{
+  "name": "cabsy",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "typecheck:shared": "npm run typecheck -w @cabsy/shared",
+    "typecheck:rider": "npm run typecheck -w @cabsy/rider",
+    "typecheck:driver": "npm run typecheck -w @cabsy/driver",
+    "typecheck": "npm run typecheck:shared && npm run typecheck:rider && npm run typecheck:driver"
+  },
+  "engines": {
+    "node": ">= 22.11.0"
+  }
+}
